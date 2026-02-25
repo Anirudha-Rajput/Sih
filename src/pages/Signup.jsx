@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { auth, db } from "../services/firebase";
 import { setDoc, doc } from "firebase/firestore";
-import {toast} from 'react-toastify';
+import { toast } from 'react-toastify';
 const SignUp = () => {
 
 
@@ -26,19 +26,29 @@ const SignUp = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await createUserWithEmailAndPassword(auth, formData.email, formData.password);
-      const user = auth.currentUser;
-      if (user) {
-        setDoc(doc(db, "users", user.uid), {
-          name: formData.name,
-          email: formData.email,
-        });
-      }
-      toast.success("User Registered Successfully!",{position:"top-center"});
-      console.log("User Registered:", user);
+      // ✅ Get userCredential properly
+      const userCredential = await createUserWithEmailAndPassword(
+        auth,
+        formData.email,
+        formData.password
+      );
+
+      const user = userCredential.user;
+
+      // ✅ Store in Firestore
+      await setDoc(doc(db, "users", user.uid), {
+        name: formData.name,
+        email: formData.email,
+      });
+
+      toast.success("User Registered Successfully!", {
+        position: "top-center",
+      });
+
       navigate("/home");
+
     } catch (error) {
-      toast.error(error.message,{position:"top-center"});
+      toast.error(error.message, { position: "top-center" });
     }
   };
 
